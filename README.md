@@ -11,6 +11,17 @@ Local-first logging, crash reports and play telemetry for games and tools, turne
 
 No network code, no telemetry of its own, nothing sent anywhere.
 
+## Install
+
+New to this? Start with [Getting started](https://github.com/m4bwav/logwright/wiki/Getting-Started): it walks through installing Python and the plugin, step by step per OS.
+
+Needs [Python 3.9+](https://github.com/m4bwav/logwright/wiki/Install-Python), standard library only.
+
+```
+git clone https://github.com/m4bwav/logwright.git
+python logwright/scripts/lgw.py doctor
+```
+
 ## Use
 
 ```
