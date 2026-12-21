@@ -354,18 +354,25 @@ def cmd_query(a):
 # ---------- agent ----------
 
 def transcript_files(path):
-    """Main transcript plus every <id>/subagents/*.jsonl next to it."""
+    """Main transcript plus every agent-*.jsonl under <id>/subagents/, workflow runs
+    (subagents/workflows/<run>/) included. Other .jsonl files there are not transcripts."""
     files = [("main", path)]
     sub = os.path.join(os.path.splitext(path)[0], "subagents")
-    if os.path.isdir(sub):
-        for fn in sorted(os.listdir(sub)):
-            if fn.endswith(".jsonl"):
-                files.append(("subagent:" + fn[:-6], os.path.join(sub, fn)))
+    for folder, dirs, names in os.walk(sub):
+        dirs.sort()
+        for fn in sorted(names):
+            if fn.startswith("agent-") and fn.endswith(".jsonl"):
+                files.append(("subagent:" + fn[:-6], os.path.join(folder, fn)))
     return files
 
 
+USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+
+
 def scan_transcript(path, who, acc):
-    seen = set()
+    # Records of one response can carry a running count (subagent transcripts before Claude Code
+    # 2.1.307), so keep the largest value seen per response, not the first.
+    usage, stopped = {}, {}
     for _, row in iter_jsonl(path):
         if not isinstance(row, dict):
             continue
@@ -373,13 +380,12 @@ def scan_transcript(path, who, acc):
         if row.get("type") == "assistant" and isinstance(msg, dict):
             key = row.get("requestId") or msg.get("id") or id(row)
             u = msg.get("usage") or {}
-            if key not in seen and u:
-                seen.add(key)
-                for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
-                          "cache_creation_input_tokens"):
-                    acc["tokens"][k] += int(u.get(k) or 0)
-                    acc["by_who"][who][k] += int(u.get(k) or 0)
-                acc["requests"] += 1
+            if u:
+                best = usage.setdefault(key, collections.Counter())
+                for k in USAGE_KEYS:
+                    best[k] = max(best[k], int(u.get(k) or 0))
+                if "stop_reason" in msg:
+                    stopped[key] = stopped.get(key, False) or msg["stop_reason"] is not None
             for c in msg.get("content") or []:
                 if isinstance(c, dict) and c.get("type") == "tool_use":
                     name = c.get("name", "?")
@@ -396,6 +402,12 @@ def scan_transcript(path, who, acc):
                     txt = json.dumps(c.get("content"))[:200]
                     kind = "refused" if re.search(r"denied|refus|not allowed|permission", txt, re.I) else "error"
                     acc["errors"][kind] += 1
+    for best in usage.values():
+        for k in USAGE_KEYS:
+            acc["tokens"][k] += best[k]
+            acc["by_who"][who][k] += best[k]
+    acc["requests"] += len(usage)
+    acc["unfinished"] += sum(1 for done in stopped.values() if not done)
 
 
 def find_sessions(days, root):
@@ -417,7 +429,7 @@ def cmd_agent(a):
     if not paths:
         return out({"ok": False, "error": "no transcripts found"}, 1)
     acc = {"tokens": collections.Counter(), "tools": collections.Counter(), "skills": collections.Counter(),
-           "errors": collections.Counter(), "requests": 0, "subagent_calls": 0,
+           "errors": collections.Counter(), "requests": 0, "unfinished": 0, "subagent_calls": 0,
            "by_who": collections.defaultdict(collections.Counter)}
     nfiles = 0
     for p in paths:
@@ -427,12 +439,14 @@ def cmd_agent(a):
     tot = sum(acc["tokens"].values()) or 1
     sub_share = sum(acc["by_who"]["subagents"][k] for k in acc["tokens"]) / tot
     return out({"ok": True, "sessions": len(paths), "files_read": nfiles, "requests": acc["requests"],
+                "requests_without_final_usage": acc["unfinished"],
                 "tokens": dict(acc["tokens"]), "tool_calls": sum(acc["tools"].values()),
                 "tools": dict(acc["tools"].most_common(25)), "skills": dict(acc["skills"]),
                 "subagent_calls": acc["subagent_calls"], "subagent_token_share": round(sub_share, 3),
                 "by_who": {k: dict(v) for k, v in acc["by_who"].items()},
                 "errors": dict(acc["errors"]),
-                "note": "usage counted once per requestId; subagents/ included. Daily cost: npx ccusage daily. "
+                "note": "usage counted once per requestId; subagents/ and workflow agents included. "
+                        "requests_without_final_usage: no stop_reason was written, so output_tokens may be low. Daily cost: npx ccusage daily. "
                         "Token sinks: tokenwright tw.py. Live context: context-health."})
 
 

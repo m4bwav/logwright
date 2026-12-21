@@ -146,6 +146,36 @@ class TestAgent(unittest.TestCase):
         self.assertEqual(d["tool_calls"], 41)
         self.assertGreater(d["subagent_token_share"], 0.5)
 
+    @staticmethod
+    def _write(path, *rows):
+        with open(path, "w", encoding="utf-8") as fh:
+            for req, out, stop in rows:
+                print(json.dumps({"type": "assistant", "requestId": req, "message": {
+                    "role": "assistant", "content": [], "stop_reason": stop,
+                    "usage": {"input_tokens": 10, "output_tokens": out}}}), file=fh)
+
+    def test_running_counts_and_workflow_agents(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            main = os.path.join(tmp, "s.jsonl")
+            sub = os.path.join(tmp, "s", "subagents")
+            flow = os.path.join(sub, "workflows", "run1")
+            os.makedirs(flow)
+            self._write(main, ("m", 100, "end_turn"), ("m", 100, "end_turn"))
+            # one response with a running count then the final one, and one never finished
+            self._write(os.path.join(sub, "agent-1.jsonl"), ("a", 4, None), ("a", 900, "tool_use"), ("b", 8, None))
+            self._write(os.path.join(flow, "agent-2.jsonl"), ("c", 50, "end_turn"))
+            self._write(os.path.join(flow, "journal.jsonl"), ("j", 7000, "end_turn"))
+            code, d = run("agent", main)
+            self.assertEqual(code, 0)
+            self.assertEqual(d["files_read"], 3)
+            self.assertEqual(d["requests"], 4)
+            self.assertEqual(d["tokens"]["output_tokens"], 100 + 900 + 8 + 50)
+            self.assertEqual(d["tokens"]["input_tokens"], 40)
+            self.assertEqual(d["requests_without_final_usage"], 1)
+        finally:
+            shutil.rmtree(tmp)
+
 
 class TestSchemaPrivacy(unittest.TestCase):
     def test_schema_validate(self):

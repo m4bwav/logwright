@@ -2,7 +2,7 @@
 
 Seeded from the harvest (kept in the private sidecar) on 2026-11-19.
 
-- L-001 `requestid-once`: transcripts split one response over several lines by content block; count usage once per requestId or cost doubles. Source: tokenwright L-001.
+- L-001 `requestid-once`: transcripts split one response over several lines by content block; count usage once per requestId or cost doubles. Keep the largest value per field, not the first line: older subagent transcripts hold a running count (R-20261221-1). Source: tokenwright L-001.
 - L-002 `subagents-hold-a-third`: subagent transcripts held 33.9% of cost-weighted spend over 30 days; always read `<id>/subagents/`.
 - L-003 `dedupe-by-signature`: an error thrown every frame floods the log; group by stack signature with count and first line.
 - L-004 `read-player-log-with-mods-log`: a mod loader's log can stay clean while Player.log throws.
