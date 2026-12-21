@@ -4,7 +4,8 @@
 |---|---|---|
 | Unity player (Windows) | `AppData/LocalLow/<Company>/<Product>/Player.log`, `Player-prev.log` | crash folder under `%TEMP%/<Company>/<Product>/Crashes` |
 | Unity player (macOS) | `~/Library/Logs/<Company>/<Product>/Player.log` | |
-| Unity editor (6) | `<project>/Logs/Editor.log` | global log only with `-useGlobalLog` |
+| Unity editor (6.5 and later) | `<project>/Logs/Editor.log` | global log with `-useGlobalLog` or the preference |
+| Unity editor (6.4 and earlier) | `%LOCALAPPDATA%/Unity/Editor/Editor.log`, macOS `~/Library/Logs/Unity/Editor.log` | one file for all projects |
 | Unity batchmode tests | exit 0 pass, 8 tests failed, 6 did not finish | classify on the code first |
 | Minecraft Java | `logs/latest.log`, `crash-reports/crash-*.txt` | |
 | Minecraft Bedrock | content log; BDS stdout | behavior packs only on BDS |
