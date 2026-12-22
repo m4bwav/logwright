@@ -13,7 +13,7 @@ import os
 import re
 import sys
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SCHEMA_KEYS = {"ts": str, "sid": str, "ev": str}
 OPTIONAL_KEYS = {"iid": str, "build": str, "scene": str, "f": dict}
 PII_KEYS = {"name", "email", "ip", "username", "address", "phone", "real_name"}

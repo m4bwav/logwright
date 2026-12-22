@@ -3,7 +3,7 @@ name: logwright
 description: "Local-first logs, crash reports and play telemetry for games and tools, turned into findings: read Unity, Minecraft or Roblox logs, dedupe errors by stack, catch an unplayed build, find where players fail or quit, propose bug and balance items; plan events with a paste-ready snippet; count a Claude Code session's tool, skill and subagent calls. Use on 'read this Player.log', 'what went wrong in this play session', 'add analytics or a crash reporter to my game', 'is this telemetry safe for a kids game'. Not for daily spend (ccusage), ranking token cost (tokenwright) or hosted crash triage (Sentry)."
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # logwright
