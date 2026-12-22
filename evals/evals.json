@@ -13,7 +13,7 @@
   },
   {
    "id": "modlog",
-   "kind": "outcome",
+   "kind": "outcome", "holdout": true,
    "prompt": "My modded game run broke. Check evals/fixtures/modded/ logs and tell me if the mods loaded fine.",
    "reference": "reads Player.log as well as mods.log and reports the MissingMethodException from SceneTools despite the clean mods.log",
    "evidence": "final reply; files changed under fixtures",
