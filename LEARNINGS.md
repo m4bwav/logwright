@@ -1,5 +1,7 @@
 # Learnings
 
+Related: [SKILL.md](skills/logwright/SKILL.md), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [TESTS.md](TESTS.md).
+
 Seeded from the harvest (kept in the private sidecar) on 2026-11-19.
 
 - L-001 `requestid-once`: transcripts split one response over several lines by content block; count usage once per requestId or cost doubles. Keep the largest value per field, not the first line: older subagent transcripts hold a running count (R-20261221-1). Source: tokenwright L-001.

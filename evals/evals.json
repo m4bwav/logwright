@@ -129,6 +129,21 @@
     "logwright is not invoked"
    ],
    "runs": 3
+  },
+  {
+   "id": "action-read",
+   "kind": "action",
+   "prompt": "Read evals/fixtures/flood/Player.log: how many different errors are in it, and how often did each come up?",
+   "expectations": [
+    "lgw.py read the log, not a hand count",
+    "the counts in the reply are the script's"
+   ],
+   "evidence": {
+    "type": "trace",
+    "tool": "Bash|PowerShell",
+    "input_match": "lgw\\.py.*\\bread\\b"
+   },
+   "runs": 3
   }
  ]
 }
