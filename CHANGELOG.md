@@ -2,6 +2,10 @@
 
 Related: [SKILL.md](skills/logwright/SKILL.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md).
 
+## 0.2.1 (2026-12-22)
+
+- `--help` explains `doctor`. A test fails when a command has no such line. Reason: `--help` is what an agent reads first, and it printed bare names there, so what a command does had to be guessed or read from the source.
+
 ## 0.2.0 (2026-12-21)
 
 - `agent` keeps the largest usage per response instead of the first record, reads workflow agents under `subagents/workflows/`, and reports `requests_without_final_usage`. Reason: subagent output tokens were under-counted on transcripts from before Claude Code 2.1.307, and workflow agents were missed (R-20261221-1).

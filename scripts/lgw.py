@@ -13,7 +13,7 @@ import os
 import re
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 SCHEMA_KEYS = {"ts": str, "sid": str, "ev": str}
 OPTIONAL_KEYS = {"iid": str, "build": str, "scene": str, "f": dict}
 PII_KEYS = {"name", "email", "ip", "username", "address", "phone", "real_name"}
@@ -518,7 +518,7 @@ def main(argv=None):
     s = sp.add_parser("privacy", help="scan a game repo for network sends and device IDs")
     s.add_argument("repo")
     s.add_argument("--child", action="store_true", help="fail on any send: game for children")
-    sp.add_parser("doctor")
+    sp.add_parser("doctor", help="version, Python, and whether the transcripts folder is there")
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:
