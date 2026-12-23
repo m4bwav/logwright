@@ -1,5 +1,7 @@
 # Changelog
 
+Related: [SKILL.md](skills/logwright/SKILL.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md).
+
 ## 0.2.0 (2026-12-21)
 
 - `agent` keeps the largest usage per response instead of the first record, reads workflow agents under `subagents/workflows/`, and reports `requests_without_final_usage`. Reason: subagent output tokens were under-counted on transcripts from before Claude Code 2.1.307, and workflow agents were missed (R-20261221-1).
