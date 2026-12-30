@@ -22,6 +22,8 @@ git clone https://github.com/m4bwav/logwright.git
 python logwright/scripts/lgw.py doctor
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/logwright`.
+
 ## Use
 
 ```
